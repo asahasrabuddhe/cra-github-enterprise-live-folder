@@ -1,0 +1,4 @@
+rules:
+  # Only asks for the newer $/ spelling of ./, which actionlint doesn't know yet.
+  self-repository:
+    disable: true

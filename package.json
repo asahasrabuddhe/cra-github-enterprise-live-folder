@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "package": "sh scripts/package.sh"
+    "package": "scripts/package.sh"
   },
   "license": "MIT"
 }

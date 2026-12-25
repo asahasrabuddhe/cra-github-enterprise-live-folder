@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
 import {test} from "node:test";
 import {invoke} from "./host.mjs";
 import {page, row, SERVER} from "./pages.mjs";
@@ -139,4 +140,9 @@ test("every status code has a message, and every filter a title", async () => {
     assert.deepEqual(Object.keys(result.statusMessages).sort(), ["network", "notSignedIn", "rateLimited", "unexpectedPage"]);
     assert.deepEqual(result.filters.map(f => f.id), ALL);
     assert.equal(result.setup.key, "server");
+});
+
+test("the manifest and package.json have the same version", () => {
+    const version = path => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8")).version;
+    assert.equal(version("../plugin/manifest.json"), version("../package.json"));
 });

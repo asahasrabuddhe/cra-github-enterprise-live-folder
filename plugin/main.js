@@ -1,3 +1,5 @@
+// Parts adapted from Cra's GitHub and GitLab plugins (MIT, Copyright (c) 2026 Victor Kildahl).
+//
 // Reads the pull request list a signed-in browser gets at <server>/pulls. GitHub Enterprise Server 3.20 answers 406
 // to the JSON requests Cra's own GitHub folder makes, so this reads the page's HTML.
 const PAGE_SIZE = 25;

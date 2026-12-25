@@ -31,10 +31,23 @@ The plugin only makes GET requests, and only to the address you enter.
 
 ## Development
 
-`npm run package` makes `dist/github-enterprise-live-folder.zip`.
+`scripts/check.sh <path to a Cra checkout>` runs the same plugin checks as CI. It needs macOS, Xcode or its Command Line Tools, and Node (tested on 24).
 
-`npm test` needs Node (tested on 24) and Cra. It runs the plugin in the sandboxed helper inside `/Applications/Cra.app`. Set `CRA_PLUGIN_HOST` to use another build's `CraPluginHost`. The test pages are made up.
+- The tests run the plugin in Cra's sandboxed helper, built from that checkout. The test pages are made up.
+- Cra's own code then reads the ZIP and the plugin's answers.
+
+`npm test` alone is quicker. It uses the helper inside `/Applications/Cra.app`.
+
+CI tests against a fixed version of Cra. Every Monday it also tests against Cra's latest release, so many changes in Cra that would break the plugin show up as a failed run.
+
+## Releasing
+
+1. Set the new version in `package.json` and `plugin/manifest.json`, and merge it to `main`. For the first release, skip this step and tag `v0.1.0`.
+2. Tag that commit, for example `v0.1.1`, and push the tag.
+3. The Release workflow tests the tag, then makes a draft release with the ZIP. Replace the generated notes and publish it.
+
+To check that a ZIP came from this repo's workflow, run `gh attestation verify github-enterprise-live-folder.zip --repo asahasrabuddhe/cra-github-enterprise-live-folder`.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Parts are adapted from [Cra](https://github.com/crabrowser/cra), also MIT.
