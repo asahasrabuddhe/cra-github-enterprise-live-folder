@@ -74,7 +74,14 @@ function entities(text: string): string {
     });
 }
 // Removes every tag, even one that is cut off. An escaped "<" stays as text.
-function plain(html: string): string { return entities(html.replace(/<[^>]*>|</g, "")).replace(/\s+/g, " ").trim(); }
+function plain(html: string): string {
+    let text = html, before: string;
+    do {
+        before = text;
+        text = text.replace(/<[^>]*>|</g, "");
+    } while (text !== before);
+    return entities(text).replace(/\s+/g, " ").trim();
+}
 function attribute(name: string, tag: string): string | null { return new RegExp('(?:^|\\s)' + name + '="([^"]*)"').exec(tag)?.[1] ?? null; }
 function links(html: string): {attributes: string; html: string}[] {
     return [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map(m => ({attributes: m[1] ?? "", html: m[2] ?? ""}));
