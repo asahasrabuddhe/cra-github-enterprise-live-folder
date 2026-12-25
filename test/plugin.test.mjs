@@ -159,7 +159,16 @@ test("the ID stays the same, since folders are tied to it", () => {
     assert.equal(manifest.id, "com.ajitem.github-enterprise");
 });
 
-test("the manifest and package.json have the same version", () => {
+test("the manifest, package.json and package-lock.json have the same version", () => {
     const version = path => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8")).version;
     assert.equal(version("../plugin/manifest.json"), version("../package.json"));
+    assert.equal(version("../package-lock.json"), version("../package.json"));
+});
+
+test("a tag that is cut off leaves no < in a title, and an escaped one stays text", async () => {
+    const titled = title => always({body: page([row({number: 1}).replace("Add a launch button", title)])});
+    const {result: cut} = await refresh(titled("Launch <script"));
+    assert.equal(cut.items[0].title, "Launch script");
+    const {result: escaped} = await refresh(titled("Use &lt;b&gt; tags"));
+    assert.equal(escaped.items[0].title, "Use <b> tags");
 });

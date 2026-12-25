@@ -35,18 +35,20 @@ The plugin only makes GET requests, and only to the address you enter.
 
 ## Development
 
+The plugin is written in TypeScript, in `plugin/main.ts`. Cra loads plain JavaScript, so the build makes the `main.js` in the ZIP. Run `npm ci --ignore-scripts` once to install TypeScript, the only dependency.
+
 `scripts/check.sh <path to a Cra checkout>` runs the same plugin checks as CI. It needs macOS, Xcode or its Command Line Tools, and Node (tested on 24).
 
 - The tests run the plugin in Cra's sandboxed helper, built from that checkout. The test pages are made up.
 - Cra's own code then reads the ZIP and the plugin's answers.
 
-`npm test` alone is quicker. It uses the helper inside `/Applications/Cra.app`.
+`npm test` alone is quicker. It builds the plugin and uses the helper inside `/Applications/Cra.app`.
 
 CI tests against a fixed version of Cra. Every Monday it also tests against Cra's latest release, so many changes in Cra that would break the plugin show up as a failed run.
 
 ## Releasing
 
-1. Set the new version in `package.json` and `plugin/manifest.json`, and merge it to `main`. For the first release, skip this step and tag `v0.1.0`.
+1. Set the new version in `plugin/manifest.json`, run `npm version <version> --no-git-tag-version` to set it in `package.json` and `package-lock.json`, and merge it to `main`.
 2. Tag that commit, for example `v0.1.1`, and push the tag.
 3. The Release workflow tests the tag, then makes a draft release with the ZIP. Replace the generated notes and publish it.
 

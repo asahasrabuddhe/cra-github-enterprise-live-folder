@@ -2,9 +2,10 @@
 # Makes the ZIP that Cra's "Add Plugin…" takes. The same files always give the same ZIP.
 set -eu
 cd "$(dirname "$0")/.."
+npm run --silent build
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-cp plugin/manifest.json plugin/main.js plugin/icon.svg "$work"
+cp plugin/manifest.json dist/plugin/main.js plugin/icon.svg "$work"
 cp LICENSE "$work/LICENSE.txt"
 chmod 644 "$work"/*
 export TZ=UTC
