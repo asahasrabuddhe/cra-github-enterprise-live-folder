@@ -56,4 +56,4 @@ To check that a ZIP came from this repo's workflow, run `gh attestation verify g
 
 ## License
 
-[MIT](LICENSE). Parts are adapted from [Cra](https://github.com/crabrowser/cra), also MIT.
+[MIT](LICENSE). Parts are adapted from [Cra](https://github.com/crabrowser/cra), also MIT. Its license is in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
