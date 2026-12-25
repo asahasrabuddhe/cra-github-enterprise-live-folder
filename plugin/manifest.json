@@ -1,0 +1,14 @@
+{
+  "id": "io.github.asahasrabuddhe.github-enterprise",
+  "name": "GitHub Enterprise Server",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "entry": "main.js",
+  "sessionSetting": "server",
+  "sessionOrigins": [],
+  "command": {
+    "title": "New GitHub Enterprise Live Folder",
+    "description": "Add a folder that fills itself with your pull requests from a GitHub Enterprise Server.",
+    "triggers": ["live folder", "pull requests", "github enterprise"]
+  }
+}
