@@ -1,6 +1,5 @@
 version: 2
 updates:
-  # The plugin has no npm dependencies, so the workflows' actions are all there is to update.
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -10,3 +9,10 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+  # Only TypeScript, which builds the plugin. No npm package ends up in the ZIP.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

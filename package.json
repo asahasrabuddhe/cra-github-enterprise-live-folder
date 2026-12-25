@@ -4,8 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build": "node scripts/build.mjs",
+    "pretest": "npm run --silent build",
     "test": "node --test test/*.test.mjs",
     "package": "scripts/package.sh"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "7.1.2"
+  }
 }

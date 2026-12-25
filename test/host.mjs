@@ -4,7 +4,7 @@ import {readFileSync} from "node:fs";
 import {createInterface} from "node:readline";
 
 const executable = process.env.CRA_PLUGIN_HOST ?? "/Applications/Cra.app/Contents/MacOS/CraPluginHost";
-const script = readFileSync(new URL("../plugin/main.js", import.meta.url), "utf8");
+const script = readFileSync(new URL("../dist/plugin/main.js", import.meta.url), "utf8");
 
 export async function invoke(method, input = {}, respond = () => { throw new Error("Unexpected request"); }) {
     const child = spawn(executable, [], {stdio: ["pipe", "pipe", "inherit"]});
