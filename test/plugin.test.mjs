@@ -4,7 +4,8 @@ import {test} from "node:test";
 import {invoke} from "./host.mjs";
 import {page, row, SERVER} from "./pages.mjs";
 
-const ALL = ["authored", "review", "teamReview"];
+const DEFAULT = ["authored", "review", "teamReview"];
+const ALL = [...DEFAULT, "assigned", "mentioned"];
 const input = (filters = ["authored"], server = SERVER) => ({settings: {server}, filters, state: {}, groups: []});
 const query = request => new URL(request.url).searchParams.get("q");
 const refresh = (respond, filters, server) => invoke("refresh", input(filters, server), respond);
@@ -25,7 +26,7 @@ test("drafts are marked, and only drafts", async () => {
 
 test("it asks for HTML, and each filter asks its own question", async () => {
     const {requests} = await refresh(always({body: page()}), ALL);
-    assert.deepEqual(requests.map(query), ["author:@me", "user-review-requested:@me", "review-requested:@me"]
+    assert.deepEqual(requests.map(query), ["author:@me", "user-review-requested:@me", "review-requested:@me", "assignee:@me", "mentions:@me"]
         .map(q => `is:pr is:open archived:false ${q} sort:updated-desc`));
     for (const r of requests) {
         assert.equal(r.headers.Accept, "text/html");
@@ -44,7 +45,7 @@ test("review requests join your own, newest first, and one in two lists shows on
     const direct = row({number: 2, author: "hubot", date: "2026-01-03T00:00:00Z"});
     const team = row({repo: "acme/moon", number: 3, author: "octo", date: "2026-01-02T00:00:00Z"});
     const {result} = await refresh(request => ({body: query(request).includes(" author:") ? page([own]) :
-        query(request).includes("user-review") ? page([direct]) : page([direct, team])}), ALL);
+        query(request).includes("user-review") ? page([direct]) : page([direct, team])}), DEFAULT);
     assert.deepEqual(result.items.map(i => [i.subtitle, i.group]), [["hubot", "acme/rocket"], ["octo", "acme/moon"], ["mona", "acme/rocket"]]);
 });
 
@@ -78,13 +79,20 @@ test("long lists are read page by page", async () => {
     assert.equal(requests.length, 2);
 });
 
-test("a very long list stops at the 100 most recently updated", async () => {
-    const {result, requests} = await refresh(request => {
+test("each list stops at the limit chosen for the folder, 100 at first", async () => {
+    const busy = request => {
         const n = Number(new URL(request.url).searchParams.get("page") ?? 1);
         return {body: page(Array.from({length: 25}, (_, i) => row({number: n * 100 + i})), {open: "5,205"})};
-    });
-    assert.equal(result.items.length, 100);
-    assert.equal(requests.length, 4);
+    };
+    for (const [limit, items] of [[undefined, 100], ["25", 25], ["50", 50], ["200", 200], ["nonsense", 100]]) {
+        const {result, requests} = await invoke("refresh", {...input(), settings: {server: SERVER, limit}}, busy);
+        assert.deepEqual([result.items.length, requests.length], [items, items / 25], `limit ${limit}`);
+    }
+});
+
+test("the limit is the same however many lists are on", async () => {
+    const busy = always({body: page(Array.from({length: 25}, (_, i) => row({number: i + 1})), {open: "5,205"})});
+    assert.equal((await refresh(busy, ALL)).requests.length, 20);
 });
 
 test("an address with a path or port still finds the server", async () => {
@@ -139,7 +147,16 @@ test("every status code has a message, and every filter a title", async () => {
     const {result} = await invoke("describe");
     assert.deepEqual(Object.keys(result.statusMessages).sort(), ["network", "notSignedIn", "rateLimited", "unexpectedPage"]);
     assert.deepEqual(result.filters.map(f => f.id), ALL);
+    assert.deepEqual(result.filters.filter(f => f.enabledByDefault).map(f => f.id), DEFAULT);
     assert.equal(result.setup.key, "server");
+    const [limit] = result.optionGroups;
+    assert.deepEqual(limit.choices.map(c => c.id), ["25", "50", "100", "200"]);
+    assert.deepEqual(limit.choices.filter(c => c.enabledByDefault).map(c => c.id), ["100"]);
+});
+
+test("the ID stays the same, since folders are tied to it", () => {
+    const manifest = JSON.parse(readFileSync(new URL("../plugin/manifest.json", import.meta.url), "utf8"));
+    assert.equal(manifest.id, "com.ajitem.github-enterprise");
 });
 
 test("the manifest and package.json have the same version", () => {

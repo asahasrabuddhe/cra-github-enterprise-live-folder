@@ -3,13 +3,13 @@
 // Reads the pull request list a signed-in browser gets at <server>/pulls. GitHub Enterprise Server 3.20 answers 406
 // to the JSON requests Cra's own GitHub folder makes, so this reads the page's HTML.
 const PAGE_SIZE = 25;
-// Requests run one after another and Cra stops a refresh after 30 seconds.
-const MAX_PAGES = 4;
 
 const queries = {
     authored: "author:@me",
     review: "user-review-requested:@me",
-    teamReview: "review-requested:@me"
+    teamReview: "review-requested:@me",
+    assigned: "assignee:@me",
+    mentioned: "mentions:@me"
 };
 
 const presentation = {
@@ -19,8 +19,20 @@ const presentation = {
     filters: [
         {id: "authored", title: "Created by Me", enabledByDefault: true},
         {id: "review", title: "Review Requests", enabledByDefault: true},
-        {id: "teamReview", title: "Team Review Requests", enabledByDefault: true}
+        {id: "teamReview", title: "Team Review Requests", enabledByDefault: true},
+        {id: "assigned", title: "Assigned to Me", enabledByDefault: false},
+        {id: "mentioned", title: "Mentions Me", enabledByDefault: false}
     ],
+    optionGroups: [{
+        id: "limit",
+        title: "Limit per List",
+        choices: [
+            {id: "25", title: "25 pull requests"},
+            {id: "50", title: "50 pull requests"},
+            {id: "100", title: "100 pull requests", enabledByDefault: true},
+            {id: "200", title: "200 pull requests"}
+        ]
+    }],
     groups: {title: "Repositories", description: "This list is generated based on your currently active pull requests."},
     setup: {
         key: "server",
@@ -44,6 +56,12 @@ function fail(code) { throw new Error(code); }
 // Cra keeps the address as it was typed, path included. The server always sits at the root.
 function serverOf(input) {
     return /^https?:\/\/[^/?#]+/.exec(input.settings?.server ?? "")?.[0] ?? fail("unexpectedPage");
+}
+
+function limitOf(input) {
+    const [group] = presentation.optionGroups;
+    const choice = group.choices.find(c => c.id === input.settings[group.id]) ?? group.choices.find(c => c.enabledByDefault);
+    return Number(choice.id);
 }
 
 function entities(text) {
@@ -113,11 +131,11 @@ function parseRows(html, server) {
     return starts.map((start, i) => parseRow(html.slice(start, starts[i + 1]), server));
 }
 
-function search(server, filter) {
+function search(server, filter, limit) {
     const url = server + "/pulls?q=" +
         encodeURIComponent("is:pr is:open archived:false " + queries[filter] + " sort:updated-desc");
     const items = [];
-    for (let page = 1; page <= MAX_PAGES; page++) {
+    for (let page = 1; (page - 1) * PAGE_SIZE < limit; page++) {
         const html = read(page === 1 ? url : url + "&page=" + page, server);
         const count = openCount(html), rows = parseRows(html, server);
         // The page says there are pull requests here, but none could be read.
@@ -129,10 +147,10 @@ function search(server, filter) {
 }
 
 function refresh(input) {
-    const server = serverOf(input), items = new Map();
+    const server = serverOf(input), limit = limitOf(input), items = new Map();
     for (const {id} of presentation.filters) {
         if (!input.filters.includes(id)) continue;
-        for (const item of search(server, id)) if (!items.has(item.id)) items.set(item.id, item);
+        for (const item of search(server, id, limit)) if (!items.has(item.id)) items.set(item.id, item);
     }
     return {
         items: [...items.values()].sort((a, b) => (b.createdAt ?? -Infinity) - (a.createdAt ?? -Infinity) ||

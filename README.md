@@ -7,6 +7,10 @@ It shows:
 - pull requests you opened
 - pull requests waiting for your review
 - pull requests waiting for a review from you or one of your teams
+- pull requests assigned to you, if you turn it on
+- pull requests that mention you, if you turn it on
+
+Turn each list on or off in the folder's menu, under Pull Requests. **Limit per List** there sets how many pull requests each list reads: 25, 50, 100 or 200. It starts at 100. Each list reads the most recently updated ones, and the folder shows the newest pull requests first.
 
 For github.com, use the GitHub live folder that comes with Cra.
 
@@ -23,7 +27,7 @@ To update, remove the plugin and add the new ZIP. Your folders and tabs stay.
 
 - It reads the HTML of the server's `/pulls` page, so a server upgrade can break it. If the plugin can't read the page, the folder shows an error and keeps the items it had.
 - It was written against GitHub Enterprise Server 3.20. Other versions are untested.
-- Each list stops at the 100 most recently updated pull requests.
+- Cra ends a refresh after 30 seconds. The folder then keeps its items and shows "Failed to update: unexpected GitHub Enterprise response", the same error as for a page it can't read. If you see it with long lists or a slow server, choose a lower limit first.
 - It does not show CI status.
 - It does not show which pull requests are drafts. Cra 1.0.4 shows that only for github.com.
 
